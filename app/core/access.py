@@ -18,6 +18,8 @@ from app.core.config import get_settings
 
 # Ferramentas que expõem texto das conversas levam esta tag
 TAG_CONTEUDO_CHAT = "conteudo_chat"
+# Ferramentas do módulo F&I (só lojas com empresas.modulo_fi)
+TAG_MODULO_FI = "modulo_fi"
 
 MSG_SEM_LOGIN = "Sessão inválida ou expirada. Reconecte o Aucta CRM no seu assistente de IA."
 MSG_SEM_PERFIL = "Usuário sem cadastro de loja no Aucta CRM."
@@ -30,6 +32,10 @@ MSG_NAO_HABILITADO = (
 MSG_SEM_CONTEUDO_CHAT = (
     "A leitura do conteúdo das conversas não está habilitada para esta loja. Um administrador "
     "pode ativar em Configurações > Integrações > Assistentes de IA no Aucta CRM."
+)
+MSG_SEM_MODULO_FI = (
+    "Esta loja não tem o módulo de F&I (financiamento) no Aucta CRM, então não há dados de "
+    "simulações para consultar."
 )
 
 
@@ -44,6 +50,7 @@ class Contexto:
     empresa_ativa: bool
     habilitado: bool
     permite_conteudo_chat: bool
+    modulo_fi: bool
 
     def motivo_bloqueio(self) -> str | None:
         if not self.is_admin:
@@ -52,6 +59,14 @@ class Contexto:
             return MSG_LOJA_INATIVA
         if not self.habilitado:
             return MSG_NAO_HABILITADO
+        return None
+
+    def bloqueio_por_tags(self, tags: set[str]) -> str | None:
+        """Motivo para esconder/recusar uma ferramenta que depende de algo que a loja não tem."""
+        if TAG_CONTEUDO_CHAT in tags and not self.permite_conteudo_chat:
+            return MSG_SEM_CONTEUDO_CHAT
+        if TAG_MODULO_FI in tags and not self.modulo_fi:
+            return MSG_SEM_MODULO_FI
         return None
 
 
@@ -104,6 +119,7 @@ async def contexto_atual() -> Contexto:
         empresa_ativa=bool(dados.get("empresa_ativa")),
         habilitado=bool(dados.get("habilitado")),
         permite_conteudo_chat=bool(dados.get("permite_conteudo_chat")),
+        modulo_fi=bool(dados.get("modulo_fi")),
     )
 
 
@@ -121,17 +137,14 @@ class AccessMiddleware(Middleware):
             ctx = await contexto_atual()
         except ToolError:
             return ferramentas
-        if ctx.permite_conteudo_chat:
-            return ferramentas
-        return [f for f in ferramentas if TAG_CONTEUDO_CHAT not in f.tags]
+        return [f for f in ferramentas if not ctx.bloqueio_por_tags(set(f.tags))]
 
     async def on_call_tool(self, context, call_next):
         ctx = await contexto_atual()
         motivo = ctx.motivo_bloqueio()
         if motivo:
             raise ToolError(motivo)
-        if not ctx.permite_conteudo_chat and TAG_CONTEUDO_CHAT in await _tags_da_ferramenta(
-            context, context.message.name
-        ):
-            raise ToolError(MSG_SEM_CONTEUDO_CHAT)
+        motivo = ctx.bloqueio_por_tags(await _tags_da_ferramenta(context, context.message.name))
+        if motivo:
+            raise ToolError(motivo)
         return await call_next(context)

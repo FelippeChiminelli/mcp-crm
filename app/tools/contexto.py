@@ -10,7 +10,8 @@ def registrar(mcp: FastMCP) -> None:
     async def info_loja() -> dict:
         """Retorna o contexto da loja no Aucta CRM: nome, pipelines e suas etapas
         (com ids), equipe (vendedores e admins, com ids), instâncias de WhatsApp
-        (e se têm IA de atendimento ativa) e permissões do assistente.
+        (e se têm IA de atendimento ativa) e permissões do assistente
+        (`conteudo_chat` e `modulo_fi`).
 
         Chame esta ferramenta primeiro em uma conversa nova: os ids retornados são
         usados como filtro nas outras ferramentas, e os nomes ajudam a interpretar

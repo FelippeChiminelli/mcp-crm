@@ -59,7 +59,8 @@ Passos:
 1. `resumo_funil` e `motivos_perda` no período: quais motivos concentram as perdas?
    Use `conversao_etapas` para ver em que etapa os leads são perdidos.
 2. `leads_por_origem` e `desempenho_anuncios`: alguma origem ou anúncio tem conversão
-   muito abaixo dos outros?
+   muito abaixo dos outros? No pior anúncio com volume, veja os motivos em
+   `leads_de_anuncios` (situação "perdidos").
 3. `chat_x_conversao` e `tempo_resposta`: a demora na resposta está ligada às perdas?
 4. `desempenho_vendedores`: as perdas se concentram em alguém?
 5. Sorteie 6 conversas com `amostrar_conversas` (critério "lead_perdido") e leia com

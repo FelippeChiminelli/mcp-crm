@@ -51,7 +51,7 @@ def registrar(mcp: FastMCP) -> None:
     async def leads_sem_contato(
         dias: Annotated[
             int, Field(ge=1, le=365, description="Sem mensagem (de ninguém) há mais de N dias.")
-        ] = 3,
+        ] = 1,
         max_dias: Annotated[
             int | None, Field(ge=2, le=730, description="Ignora leads parados há mais de N dias.")
         ] = None,

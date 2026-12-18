@@ -10,7 +10,7 @@ from app import prompts
 from app.core.access import AccessMiddleware
 from app.core.audit import AuditMiddleware
 from app.core.config import get_settings
-from app.tools import atendimento, comercial, contexto, conversas, funil, marketing
+from app.tools import atendimento, comercial, contexto, conversas, fi, funil, marketing
 
 INSTRUCOES = """\
 Você está conectado ao Aucta CRM, um CRM para lojas de veículos, com acesso somente
@@ -24,6 +24,9 @@ Telefones e e-mails vêm mascarados de propósito.
 No WhatsApp, "cliente" e "loja" já vêm traduzidos. Mensagens da loja incluem vendedores,
 saudação automática, IA de atendimento e campanhas; tempos são corridos (sem descontar a
 noite), então considere o horário de funcionamento antes de apontar falhas.
+
+As ferramentas `fi_*` (simulações de financiamento) só existem para lojas com o módulo de
+F&I. Se não aparecerem, a loja não tem o módulo: diga isso em vez de estimar.
 """
 
 
@@ -47,6 +50,7 @@ def criar_servidor(auth: AuthProvider | None = None) -> FastMCP:
     marketing.registrar(mcp)
     atendimento.registrar(mcp)
     conversas.registrar(mcp)
+    fi.registrar(mcp)
     prompts.registrar(mcp)
     return mcp
 

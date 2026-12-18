@@ -44,6 +44,9 @@ FUNCOES_DE_DADOS = [
     ("mcp_resumo_funil", PERIODO),
     ("mcp_tempo_resposta", PERIODO),
     ("mcp_listar_conversas", PERIODO),
+    ("mcp_fi_resumo", PERIODO),
+    ("mcp_desempenho_anuncios", PERIODO),
+    ("mcp_leads_de_anuncios", PERIODO),
 ]
 
 

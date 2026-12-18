@@ -45,7 +45,7 @@ async def test_ferramentas_de_conteudo_visiveis_com_permissao(fake_banco):
     async with Client(criar_servidor()) as client:
         nomes = {t.name for t in await client.list_tools()}
     assert FERRAMENTAS_CONTEUDO <= nomes
-    assert len(nomes) == 28
+    assert len(nomes) == 30
 
 
 async def test_ler_conversa_mascara_texto_e_avisa(fake_banco):

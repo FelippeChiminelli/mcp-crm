@@ -110,3 +110,11 @@ async def test_sem_comparar_chama_uma_vez(fake_banco):
         r = await client.call_tool("resumo_funil", {})
     assert "comparacao_periodo_anterior" not in r.data
     assert _funcoes(fake_banco).count("mcp_resumo_funil") == 1
+
+
+async def test_leads_sem_contato_usa_o_mesmo_padrao_da_tela(fake_banco):
+    # A tela "Leads sem contato" do CRM abre com 1 dia
+    fake_banco["respostas"]["mcp_leads_sem_contato"] = {}
+    async with Client(criar_servidor()) as client:
+        await client.call_tool("leads_sem_contato", {})
+    assert _params(fake_banco, "mcp_leads_sem_contato")["p_dias"] == 1

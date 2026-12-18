@@ -18,6 +18,7 @@ CONTEXTO_ADMIN = {
     "empresa_ativa": True,
     "habilitado": True,
     "permite_conteudo_chat": False,
+    "modulo_fi": False,
 }
 
 

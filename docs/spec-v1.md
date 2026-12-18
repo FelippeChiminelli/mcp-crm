@@ -21,6 +21,8 @@ Fora do escopo do v1: escrita, nível vendedor e transcrição.
 - `agente_geg`, `agente_lsouza`, `agente_uniao`, `leads_carro_na_mao`, `leads_fastcarville`
 - Sensíveis: `api_tokens`, `credencials_plataforms`, `waba_config`, `meta_capi_config`,
   `whatsapp_instances.token_instance`/`webhook_IA`, `push_subscriptions`
+- F&I: `fi_credenciais_bancarias`, `fi_codigos_verificacao`, `fi_dispositivos`, `fi_ativacoes`,
+  `fi_fichas` e `fi_simulacoes.entrada` (CPF, nascimento, e-mail, telefone)
 
 ## 2. Por que não usar a `api_crm`
 
@@ -237,6 +239,18 @@ Convenções:
 | `estoque_veiculos` | status?, marca?, dias_em_estoque? | Resumo do estoque (quantidade, faixa de preço, dias em estoque) e lista |
 | `vendas_periodo` | período, agrupar_por (dia/semana/mes/vendedor/origem) | Série de vendas (`leads.sold_at` + `product_sales`) |
 
+#### 5.2.1 Tráfego (Meta Ads)
+| Ferramenta | Parâmetros | Retorna |
+|---|---|---|
+| `desempenho_anuncios` | período, agrupar_por (anuncio/conjunto/campanha/plataforma), filtros, comparar_com_anterior, limite | Totais e grupos da tela Meta Ads (`get_meta_ads_summary`), com título e texto do anúncio |
+| `evolucao_anuncios` | período, granularidade (dia/semana/mes), filtros | Leads por data, no total e nas 10 maiores campanhas (`get_meta_ads_timeline`) |
+| `leads_de_anuncios` | período, situacao (todos/em_aberto/vendidos/perdidos), filtros, limite, offset | Leads pelo último clique, com motivo da perda |
+
+- Filtros: `campanha_id`, `conjunto_id`, `anuncio_id`, `plataforma`.
+- Usa as funções da tela para os números baterem: o lead conta em cada anúncio em que clicou.
+- `leads_de_anuncios` não usa `get_meta_ads_leads`, que descarta leads em aberto com status nulo.
+- O CRM não tem gasto, impressões nem CTR do Meta; investimento só o cadastrado por origem.
+
 ### 5.3 Atendimento (chat), só métricas
 | Ferramenta | Parâmetros principais | Retorna |
 |---|---|---|
@@ -280,7 +294,22 @@ uma conversa de outra loja retornou `null`.
 delimita o texto como dado (`<conversa>…</conversa>`) e a docstring instrui a IA a não
 seguir instruções contidas nele. Como o MCP é somente leitura, o dano possível é limitado.
 
-### 5.5 Prompts (roteiros prontos)
+### 5.5 F&I (financiamento), exige `empresas.modulo_fi`
+| Ferramenta | Parâmetros | Retorna |
+|---|---|---|
+| `fi_resumo` | período, vendedor? | Números da tela de Análise do F&I (`fi_analise`) e situação atual dos leads por resultado de crédito |
+| `fi_bancos` | período, vendedor? | Por banco: aprovação, taxa, financiado, tempo de resposta, falhas por tipo e quantas vezes teve a menor taxa no mesmo lote |
+| `fi_clientes` | período, situacao (padrão `aprovados_em_aberto`), vendedor?, limite, offset | Um cliente por linha: bancos que aprovaram, maior valor, menor taxa, etapa e responsável |
+| `fi_simulacoes_lead` | lead_id | Condições por banco (30 mais recentes) |
+
+- **Bloqueio por loja em dois lugares:** o servidor esconde e recusa as ferramentas com a tag
+  `modulo_fi`, e o banco recusa via `mcp_exigir_fi()`.
+- As funções são `SECURITY INVOKER` de propósito: `fi_analise` não filtra `empresa_id` e
+  depende da RLS. Dentro de uma `SECURITY DEFINER`, somaria todas as lojas.
+- Validado em 2026-12-18 com a lógica das funções sobre dados reais: totais iguais à contagem
+  direta, nenhum dado pessoal de `entrada.negociacao` na saída e nenhum lead de outra loja.
+
+### 5.6 Prompts (roteiros prontos)
 - `auditoria_atendimento(vendedor, periodo)`: amostra conversas e avalia cumprimento,
   coleta de dados, oferta de test drive/visita, apresentação de preço/financiamento,
   próximo passo e follow-up.

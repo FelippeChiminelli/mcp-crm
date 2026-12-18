@@ -12,7 +12,8 @@ FERRAMENTAS = {
     "chat_visao_geral", "tempo_resposta", "conversas_sem_resposta", "followup_ausente",
     "ligacoes", "mapa_demanda", "conversas_orfas", "chat_x_conversao",
     "conversao_etapas", "distribuicao_leads", "leads_sem_contato",
-    "desempenho_anuncios", "resultado_campanhas", "demanda_x_estoque",
+    "desempenho_anuncios", "evolucao_anuncios", "leads_de_anuncios",
+    "resultado_campanhas", "demanda_x_estoque",
 }
 PIPELINE = "6f1c2b9e-3a4d-4e5f-8a9b-0c1d2e3f4a5b"
 LEAD = "0b7e8c2a-1d3f-4a5b-9c6d-7e8f9a0b1c2d"
